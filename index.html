@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Busca de Logs - 5 Servidores</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400;14..32,500;14..32,600;14..32,700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg: #f0f4f8;
+            --card: #ffffff;
+            --text: #1a202c;
+            --text2: #4a5568;
+            --border: #e2e8f0;
+            --input: #f7fafc;
+            --grad: linear-gradient(135deg, #4f46e5, #7c3aed);
+            --shadow: 0 25px 50px -12px rgba(0,0,0,0.15);
+            --radius: 16px;
+        }
+        [data-theme="dark"] {
+            --bg: #0f172a;
+            --card: #1e293b;
+            --text: #f1f5f9;
+            --text2: #94a3b8;
+            --border: #334155;
+            --input: #1a2236;
+            --shadow: 0 25px 50px -12px rgba(0,0,0,0.5);
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            font-family: 'Inter', sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: background 0.3s, color 0.3s;
+            padding: 24px;
+        }
+        .card {
+            background: var(--card);
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+            padding: 40px 32px;
+            width: 100%;
+            max-width: 500px;
+            display: flex;
+            flex-direction: column;
+            gap: 18px;
+            border: 1px solid var(--border);
+            transition: all 0.3s;
+        }
+        h2 {
+            font-weight: 600;
+            font-size: 1.6rem;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 4px;
+        }
+        .badge {
+            background: var(--grad);
+            color: white;
+            padding: 6px 14px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            letter-spacing: 0.5px;
+            align-self: flex-start;
+            margin-bottom: 4px;
+        }
+        label {
+            font-size: 0.75rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            color: var(--text2);
+            margin-bottom: -12px;
+        }
+        input, button {
+            font-family: inherit;
+            font-size: 0.95rem;
+            border-radius: 10px;
+            outline: none;
+            transition: 0.2s;
+        }
+        input {
+            padding: 14px 16px;
+            background: var(--input);
+            border: 2px solid var(--border);
+            color: var(--text);
+            width: 100%;
+        }
+        input:focus {
+            border-color: #7c3aed;
+            box-shadow: 0 0 0 4px rgba(124,58,237,0.1);
+        }
+        button {
+            background: var(--grad);
+            color: white;
+            font-weight: 600;
+            padding: 16px 24px;
+            border: none;
+            cursor: pointer;
+            margin-top: 6px;
+            letter-spacing: 0.5px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+        }
+        button:hover { filter: brightness(1.1); transform: translateY(-1px); }
+        button:active { transform: scale(0.98); }
+        textarea {
+            width: 100%;
+            min-height: 70px;
+            resize: vertical;
+            font-family: 'Cascadia Code', 'Fira Code', monospace;
+            font-size: 0.7rem;
+            padding: 12px;
+            border-radius: 10px;
+            border: 2px solid var(--border);
+            background: var(--input);
+            color: var(--text2);
+        }
+        #tema-btn {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background: var(--input);
+            border: 2px solid var(--border);
+            width: 44px;
+            height: 44px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            font-size: 1.2rem;
+            z-index: 10;
+            color: var(--text);
+            transition: 0.2s;
+        }
+        #tema-btn:hover { border-color: #7c3aed; transform: rotate(15deg); }
+        .alert-popup {
+            color: #f59e0b;
+            font-size: 0.75rem;
+            margin-top: -8px;
+            display: none;
+            background: rgba(245,158,11,0.1);
+            padding: 8px 12px;
+            border-radius: 8px;
+        }
+    </style>
+</head>
+<body>
+    <button id="tema-btn" title="Alternar tema">☀️</button>
+
+    <div class="card">
+        <span class="badge">🔍 fntaws001 – fntaws005</span>
+        <h2>📋 Buscar Logs</h2>
+
+        <label for="data">📅 Data</label>
+        <input type="date" id="data">
+
+        <label for="arquivo">📄 Arquivo</label>
+        <input type="text" id="arquivo" placeholder="log_erro_2025.txt">
+
+        <label for="correlation">🔗 CorrelationId</label>
+        <input type="text" id="correlation" placeholder="abc123-def456">
+
+        <button onclick="buscar()">🚀 Abrir 5 abas</button>
+        <div id="alerta-popup" class="alert-popup">⚠️ Alguns pop-ups foram bloqueados. <a href="#" onclick="return false;" style="color:inherit;text-decoration:underline;">Permita pop-ups para este site</a> e tente novamente.</div>
+
+        <textarea id="log" readonly placeholder="URLs aparecerão aqui..."></textarea>
+    </div>
+
+    <script>
+        const $ = id => document.getElementById(id);
+        const servidores = [1,2,3,4,5];
+
+        function formatarData(d) {
+            if (!d) return null;
+            const [a,m,dia] = d.split('-');
+            return encodeURIComponent(`${dia}/${m}/${a}`);
+        }
+
+        async function buscar() {
+            const dataInput = $('data').value;
+            const arquivo = $('arquivo').value.trim();
+            const correlation = $('correlation').value.trim();
+
+            if (!arquivo && !correlation) return alert('Preencha Arquivo ou CorrelationId');
+
+            const dataFinal = dataInput 
+                ? formatarData(dataInput) 
+                : (()=>{
+                    const hoje = new Date();
+                    return encodeURIComponent(
+                        `${String(hoje.getDate()).padStart(2,'0')}/${String(hoje.getMonth()+1).padStart(2,'0')}/${hoje.getFullYear()}`
+                    );
+                  })();
+
+            if (dataInput && !formatarData(dataInput)) return alert('Data inválida');
+
+            $('log').value = '⏳ Preparando 5 abas...';
+            let urls = '';
+            let bloqueios = 0;
+
+            // Abre com delay progressivo (300ms) para reduzir bloqueios
+            for (let i = 0; i < servidores.length; i++) {
+                await new Promise(resolve => setTimeout(resolve, 300));
+                const n = servidores[i];
+                const host = `fntaws${String(n).padStart(3,'0')}fmapi.finnet.corp`;
+                const url = `http://${host}/log/check_log.php?data=${dataFinal}&arquivo=${encodeURIComponent(arquivo)}&correlationId=${encodeURIComponent(correlation)}`;
+                
+                const novaJanela = window.open(url, '_blank', 'noopener,noreferrer');
+                if (!novaJanela || novaJanela.closed || typeof novaJanela.closed === 'undefined') {
+                    bloqueios++;
+                    urls += `⚠️ Bloqueado: ${url}\n`;
+                } else {
+                    urls += url + '\n';
+                }
+                $('log').value = urls;
+            }
+
+            if (bloqueios > 0) {
+                $('alerta-popup').style.display = 'block';
+                $('log').value += `\n🔓 ${bloqueios} pop-up(s) bloqueado(s). Permita pop-ups para abrir todas as abas.`;
+            } else {
+                $('alerta-popup').style.display = 'none';
+            }
+        }
+
+        document.querySelectorAll('input').forEach(inp => {
+            inp.addEventListener('keypress', e => {
+                if (e.key === 'Enter') { e.preventDefault(); buscar(); }
+            });
+        });
+
+        // Tema padrão escuro (☀️ ícone indica que está escuro, clique para mudar para claro)
+        (()=>{
+            const btn = $('tema-btn');
+            const html = document.documentElement;
+            const temaSalvo = localStorage.getItem('tema');
+            
+            // Se não houver preferência salva, mantém escuro (já definido no HTML)
+            if (!temaSalvo) {
+                localStorage.setItem('tema', 'dark');
+            }
+            
+            const setTema = (dark) => {
+                html.setAttribute('data-theme', dark ? 'dark' : 'light');
+                btn.textContent = dark ? '☀️' : '🌙';
+            };
+
+            // Aplica tema conforme localStorage (se existir) ou mantém escuro
+            if (temaSalvo === 'light') {
+                setTema(false);
+            } else {
+                setTema(true); // escuro como padrão
+            }
+
+            btn.onclick = () => {
+                const isDark = html.getAttribute('data-theme') === 'dark';
+                setTema(!isDark);
+                localStorage.setItem('tema', !isDark ? 'dark' : 'light');
+            };
+        })();
+    </script>
+</body>
+</html>
